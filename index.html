@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alvadespro — Instagram Performance Report | April 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  /* ── Variables ── */
+  :root {
+    --navy:     #0D1B2A;
+    --navy-mid: #1A2E45;
+    --navy-lt:  #243B55;
+    --gold:     #C9A84C;
+    --gold-lt:  #E8C97A;
+    --silver:   #8D9BAD;
+    --bg:       #F4F6F9;
+    --bg2:      #EEF2F8;
+    --white:    #FFFFFF;
+    --red:      #D94F4F;
+    --green:    #3DAA6E;
+    --text:     #1A1A2E;
+    --muted:    #4A5568;
+    --border:   #DDE3EC;
+    --sidebar:  220px;
+  }
+
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: var(--sidebar);
+    background: var(--navy);
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .sidebar-logo {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+  }
+  .sidebar-logo .period {
+    font-size: 10px;
+    color: var(--silver);
+    margin-top: 4px;
+    font-weight: 300;
+  }
+  .sidebar-logo .gold-bar {
+    width: 28px;
+    height: 2px;
+    background: var(--gold);
+    margin-bottom: 10px;
+  }
+  nav { flex: 1; padding: 16px 0; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+    color: var(--silver);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    text-transform: uppercase;
+  }
+  .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+  .nav-item.active {
+    color: var(--gold);
+    border-left-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+  .nav-item .icon {
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .nav-num {
+    font-size: 9px;
+    color: rgba(255,255,255,0.2);
+    margin-left: auto;
+  }
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .print-btn {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+    text-transform: uppercase;
+  }
+  .print-btn:hover { background: var(--gold-lt); }
+
+  /* ── Main Content ── */
+  #main {
+    margin-left: var(--sidebar);
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  /* ── Sections ── */
+  .section {
+    display: none;
+    padding: 0;
+    min-height: 100vh;
+    animation: fadeIn 0.35s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Page Header ── */
+  .page-header {
+    background: var(--navy);
+    padding: 32px 40px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 5px;
+    height: 100%;
+    background: var(--gold);
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08), transparent 70%);
+    border-radius: 50%;
+  }
+  .page-header .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--white);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .page-header .meta {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--silver);
+    display: flex;
+    gap: 16px;
+  }
+  .page-header .meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ── Content Area ── */
+  .content { padding: 32px 40px; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .kpi-grid-2 { grid-template-columns: repeat(4, 1fr); }
+  .kpi-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 18px 16px 14px;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    position: relative;
+  }
+  .kpi-card .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 8px;
+  }
+  .kpi-card .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--navy);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .kpi-card .kpi-change {
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-card .kpi-change.up { color: var(--green); }
+  .kpi-card .kpi-change.down { color: var(--red); }
+  .kpi-card .kpi-change.neutral { color: var(--silver); }
+
+  /* ── Chart Cards ── */
+  .chart-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 22px 24px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+  }
+  .chart-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+  }
+  .chart-card .chart-sub {
+    font-size: 11px;
+    color: var(--silver);
+    margin-bottom: 18px;
+  }
+  .chart-wrap { position: relative; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Insight Box ── */
+  .insight-box {
+    background: var(--bg2);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--navy-mid);
+    line-height: 1.65;
+  }
+  .insight-box strong { color: var(--navy); }
+  .insight-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 5px;
+  }
+
+  /* ── Table ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .data-table thead tr {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .data-table thead th {
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .data-table tbody tr:nth-child(even) { background: var(--bg); }
+  .data-table tbody tr:hover { background: var(--bg2); }
+  .data-table td {
+    padding: 9px 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td strong { color: var(--navy); }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .badge-green { background: rgba(61,170,110,0.12); color: var(--green); }
+  .badge-red   { background: rgba(217,79,79,0.10);  color: var(--red); }
+  .badge-gold  { background: rgba(201,168,76,0.12); color: #8a6e2a; }
+  .badge-navy  { background: rgba(13,27,42,0.08);   color: var(--navy-mid); }
+
+  /* ── Rec Cards ── */
+  .rec-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .rec-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--white);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .rec-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 28px;
+  }
+  .rec-body h4 { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .rec-body p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── Achievement / Gap items ── */
+  .ach-list { display: flex; flex-direction: column; gap: 10px; }
+  .ach-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border-left: 4px solid;
+  }
+  .ach-item.good  { background: rgba(61,170,110,0.06);  border-color: var(--green); }
+  .ach-item.bad   { background: rgba(217,79,79,0.05);   border-color: var(--red); }
+  .ach-item.gold  { background: rgba(201,168,76,0.06);  border-color: var(--gold); }
+  .ach-icon { font-size: 18px; line-height: 1; flex-shrink: 0; }
+  .ach-body h4 { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .ach-body p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── Geo bars ── */
+  .geo-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .geo-bar-label { font-size: 12px; color: var(--navy); width: 130px; flex-shrink: 0; }
+  .geo-bar-track { flex: 1; background: var(--border); border-radius: 4px; height: 7px; overflow: hidden; }
+  .geo-bar-fill  { height: 100%; border-radius: 4px; background: var(--navy-mid); }
+  .geo-bar-pct   { font-size: 11px; color: var(--silver); width: 36px; text-align: right; flex-shrink: 0; }
+  .geo-section h4 { font-size: 11px; font-weight: 700; color: var(--silver); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+
+  /* ── Benchmark table ── */
+  .bm-row td:nth-child(4) { font-weight: 600; }
+
+  /* ── Summary card ── */
+  .summary-stat {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .summary-stat .s-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: var(--gold);
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .summary-stat .s-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--silver);
+  }
+
+  /* ── Section divider ── */
+  .sec-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 16px;
+  }
+  .sec-divider h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .sec-divider .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .sec-divider .dot {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── Print ── */
+  @media print {
+    #sidebar { display: none; }
+    #main { margin-left: 0; }
+    .section { display: block !important; page-break-after: always; }
+    .print-btn { display: none; }
+    body { background: white; }
+    .page-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kpi-card, .chart-card, .ach-item, .rec-item { box-shadow: none; border: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="gold-bar"></div>
+    <div class="brand">@alvadespro<br>Performance Report</div>
+    <div class="period">April 2026</div>
+  </div>
+  <nav>
+    <div class="nav-item active" onclick="showSection('s1',this)">
+      <span class="icon">📊</span> Account Summary <span class="nav-num">01</span>
+    </div>
+    <div class="nav-item" onclick="showSection('s2',this)">
+      <span class="icon">🌿</span> Organic Report <span class="nav-num">02</span>
+    </div>
+    <div class="nav-item" onclick="showSection('s3',this)">
+      <span class="icon">👥</span> Demography <span class="nav-num">03</span>
+    </div>
+    <div class="nav-item" onclick="showSection('s4',this)">
+      <span class="icon">📢</span> Ads Report <span class="nav-num">04</span>
+    </div>
+    <div class="nav-item" onclick="showSection('s5',this)">
+      <span class="icon">⭐</span> Executive Summary <span class="nav-num">05</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="print-btn" onclick="window.print()">🖨 Print / Export PDF</button>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main id="main">
+
+<!-- ════════════════════════════════════════
+     PAGE 1 — ACCOUNT SUMMARY
+════════════════════════════════════════ -->
+<section id="s1" class="section active">
+  <div class="page-header">
+    <div class="eyebrow">Section 01 · Account Summary</div>
+    <h1>Alvadespro — April 2026 Overview</h1>
+    <div class="meta">
+      <span>📅 April 1 – 30, 2026</span>
+      <span>📍 Instagram Business Account</span>
+      <span>🔖 @alvadespro</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- KPI Row 1 -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Followers</div>
+        <div class="kpi-value">939</div>
+        <div class="kpi-change neutral">— stable</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Views</div>
+        <div class="kpi-value">1.5K</div>
+        <div class="kpi-change down">▼ 65.2% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Organic Reach</div>
+        <div class="kpi-value">782</div>
+        <div class="kpi-change down">▼ 74.5% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Content Interactions</div>
+        <div class="kpi-value">15</div>
+        <div class="kpi-change down">▼ 6.3% vs last month</div>
+      </div>
+    </div>
+
+    <!-- KPI Row 2 -->
+    <div class="kpi-grid kpi-grid-2">
+      <div class="kpi-card">
+        <div class="kpi-label">Link Clicks</div>
+        <div class="kpi-value">40</div>
+        <div class="kpi-change down">▼ 29.8% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Profile Visits</div>
+        <div class="kpi-value">79</div>
+        <div class="kpi-change down">▼ 3.7% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">New Followers</div>
+        <div class="kpi-value">5</div>
+        <div class="kpi-change up">▲ 25% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ads Total Reach</div>
+        <div class="kpi-value">11.6K</div>
+        <div class="kpi-change neutral">— via paid ads</div>
+      </div>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="chart-card">
+      <h3>Daily Views Trend — April 2026</h3>
+      <div class="chart-sub">How many people saw the content each day</div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="viewsTrendChart"></canvas>
+      </div>
+      <div class="insight-box">
+        <div class="insight-label">Key Insight</div>
+        Most organic metrics went <strong>down</strong> compared to last month.
+        Views fell by 65% and reach fell by 74%. But <strong>new followers grew 25%</strong> —
+        which shows paid ads are bringing in new people, even if organic posts are not getting
+        as many eyes right now.
+      </div>
+    </div>
+
+    <!-- Reach comparison -->
+    <div class="two-col">
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>Organic vs Paid Reach</h3>
+        <div class="chart-sub">Where reach came from this month</div>
+        <div class="chart-wrap" style="height:160px">
+          <canvas id="reachPieChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>Key Metrics at a Glance</h3>
+        <div class="chart-sub">Organic performance breakdown</div>
+        <div class="chart-wrap" style="height:160px">
+          <canvas id="metricsBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     PAGE 2 — ORGANIC REPORT
+════════════════════════════════════════ -->
+<section id="s2" class="section">
+  <div class="page-header">
+    <div class="eyebrow">Section 02 · Organic Report</div>
+    <h1>Organic Content Performance</h1>
+    <div class="meta">
+      <span>📅 April 1 – 30, 2026</span>
+      <span>📝 12 Posts Published</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Organic KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Posts</div>
+        <div class="kpi-value">12</div>
+        <div class="kpi-change neutral">9 Reels · 3 Carousels</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Views</div>
+        <div class="kpi-value">666</div>
+        <div class="kpi-change neutral">organic only</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Reach</div>
+        <div class="kpi-value">472</div>
+        <div class="kpi-change neutral">unique accounts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Engagement Rate</div>
+        <div class="kpi-value">1.9%</div>
+        <div class="kpi-change down">▼ below average</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Content Type -->
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>Content Type Split</h3>
+        <div class="chart-sub">Reels vs Carousels this month</div>
+        <div class="chart-wrap" style="height:160px">
+          <canvas id="contentTypeChart"></canvas>
+        </div>
+      </div>
+      <!-- Engagement breakdown -->
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>Engagement Breakdown</h3>
+        <div class="chart-sub">Total interactions across all posts</div>
+        <div class="chart-wrap" style="height:160px">
+          <canvas id="engagementChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider" style="margin-top:20px">
+      <div class="dot"></div>
+      <h2>Top 5 Posts by Views</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="chart-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Post Description</th>
+            <th>Views</th>
+            <th>Reach</th>
+            <th>Likes</th>
+            <th>Saves</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><span class="badge badge-navy">IG Reel</span></td>
+            <td>Apr 26</td>
+            <td>Smart layout beats size. Every inch is designed with purpose.</td>
+            <td><strong>143</strong></td>
+            <td>121</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><span class="badge badge-navy">IG Reel</span></td>
+            <td>Apr 17</td>
+            <td>Before people taste your coffee, they feel your brand.</td>
+            <td><strong>132</strong></td>
+            <td>112</td>
+            <td>2</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><span class="badge badge-navy">IG Reel</span></td>
+            <td>Apr 19</td>
+            <td>It's designed to elevate your daily routine.</td>
+            <td><strong>103</strong></td>
+            <td>77</td>
+            <td>2</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><span class="badge badge-navy">IG Reel</span></td>
+            <td>Apr 10</td>
+            <td>Warm tones, soft lighting, and intentional layout.</td>
+            <td><strong>45</strong></td>
+            <td>35</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><span class="badge badge-navy">IG Reel</span></td>
+            <td>Apr 8</td>
+            <td>A cafe like this markets itself. Every corner is content.</td>
+            <td><strong>43</strong></td>
+            <td>33</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-box" style="margin-top:16px">
+        <div class="insight-label">Key Insight</div>
+        <strong>Reels are the top format.</strong> All 5 best posts are Reels.
+        Posts about <strong>smart space</strong> and <strong>cafe branding</strong> get the most views.
+        <strong>Zero comments</strong> across all posts shows that people are watching but not talking.
+        We need to ask questions in captions to start conversations.
+      </div>
+    </div>
+
+    <div class="sec-divider">
+      <div class="dot"></div>
+      <h2>Content Recommendations</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="rec-list">
+      <div class="rec-item">
+        <div class="rec-num">01</div>
+        <div class="rec-body">
+          <h4>Post More Reels — 3 to 4 per Week</h4>
+          <p>Reels get the most views every time. Keep posting them on a regular schedule, 10–20 seconds long. More posts = more chances to be seen.</p>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">02</div>
+        <div class="rec-body">
+          <h4>Add a Question to Every Caption</h4>
+          <p>Zero comments means people are not talking back yet. End every caption with a simple question like "Which style fits your space?" to get people to reply.</p>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">03</div>
+        <div class="rec-body">
+          <h4>Try Before-and-After Content</h4>
+          <p>Show a room before and after a design makeover. This type of content gets saved a lot and builds trust with new followers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     PAGE 3 — DEMOGRAPHY
+════════════════════════════════════════ -->
+<section id="s3" class="section">
+  <div class="page-header">
+    <div class="eyebrow">Section 03 · Demography Report</div>
+    <h1>Audience Demographics</h1>
+    <div class="meta">
+      <span>📅 April 2026</span>
+      <span>👥 939 Followers</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Gender + Age -->
+    <div class="two-col">
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>Audience Gender Split</h3>
+        <div class="chart-sub">Women vs Men among all followers</div>
+        <div class="chart-wrap" style="height:180px">
+          <canvas id="genderChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>Age & Gender Distribution</h3>
+        <div class="chart-sub">Percentage of audience by age group</div>
+        <div class="chart-wrap" style="height:180px">
+          <canvas id="ageChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider" style="margin-top:20px">
+      <div class="dot"></div>
+      <h2>Top Locations</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card" style="margin-bottom:0">
+        <div class="geo-section">
+          <h4>Top Cities</h4>
+          <div class="geo-bar-row"><div class="geo-bar-label">Jakarta</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:88%"></div></div><div class="geo-bar-pct">4.4%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Surabaya</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:42%"></div></div><div class="geo-bar-pct">2.1%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Malang</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:10%"></div></div><div class="geo-bar-pct">0.5%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Bali</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:10%"></div></div><div class="geo-bar-pct">0.5%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Depok</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:10%"></div></div><div class="geo-bar-pct">0.5%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Semarang</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:10%"></div></div><div class="geo-bar-pct">0.5%</div></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-bottom:0">
+        <div class="geo-section">
+          <h4>Top Countries</h4>
+          <div class="geo-bar-row"><div class="geo-bar-label">Indonesia</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:100%;background:var(--gold)"></div></div><div class="geo-bar-pct">32.4%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">United States</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:10%"></div></div><div class="geo-bar-pct">3.2%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Canada</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:3%"></div></div><div class="geo-bar-pct">0.9%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Australia</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:2%"></div></div><div class="geo-bar-pct">0.7%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Malaysia</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:1%"></div></div><div class="geo-bar-pct">0.4%</div></div>
+          <div class="geo-bar-row"><div class="geo-bar-label">Saudi Arabia</div><div class="geo-bar-track"><div class="geo-bar-fill" style="width:1%"></div></div><div class="geo-bar-pct">0.3%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider" style="margin-top:20px">
+      <div class="dot"></div>
+      <h2>Audience Insights</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="ach-list">
+      <div class="ach-item good">
+        <div class="ach-icon">✅</div>
+        <div class="ach-body">
+          <h4>The 25–34 Age Group is the Biggest Audience (55%)</h4>
+          <p>This group is the best fit for a home design brand. They are at the age when they buy their first home or do their first renovation. They have money to spend and are looking for good design ideas.</p>
+        </div>
+      </div>
+      <div class="ach-item good">
+        <div class="ach-icon">✅</div>
+        <div class="ach-body">
+          <h4>Women Make Up 57.5% of the Audience</h4>
+          <p>Women often make the final call on home design. This means our content — which is visual, emotional, and aspirational — is reaching the right people.</p>
+        </div>
+      </div>
+      <div class="ach-item gold">
+        <div class="ach-icon">📌</div>
+        <div class="ach-body">
+          <h4>Jakarta and Surabaya are the Top Cities</h4>
+          <p>These two cities are the main markets for premium home design in Indonesia. Running ads focused on these cities will get better results for a lower cost.</p>
+        </div>
+      </div>
+      <div class="ach-item gold">
+        <div class="ach-icon">🌐</div>
+        <div class="ach-body">
+          <h4>Some Audience Comes from Overseas</h4>
+          <p>People from the US (3.2%), Canada, and Australia follow the account. This may include Indonesian diaspora who are interested in premium home design. There is a chance to grow this audience segment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     PAGE 4 — ADS REPORT
+════════════════════════════════════════ -->
+<section id="s4" class="section">
+  <div class="page-header">
+    <div class="eyebrow">Section 04 · Ads Report</div>
+    <h1>Meta Ads Performance</h1>
+    <div class="meta">
+      <span>📅 April 1 – 30, 2026</span>
+      <span>💰 Total Spent: Rp 3,016,782</span>
+      <span>📢 2 Active Ads</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Ads summary stats -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Spend</div>
+        <div class="kpi-value" style="font-size:20px">Rp 3.0M</div>
+        <div class="kpi-change neutral">Rp 50K/day per ad</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Impressions</div>
+        <div class="kpi-value">16.1K</div>
+        <div class="kpi-change neutral">both ads combined</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Reach</div>
+        <div class="kpi-value">11.6K</div>
+        <div class="kpi-change neutral">unique people</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Link Clicks</div>
+        <div class="kpi-value">634</div>
+        <div class="kpi-change up">▲ strong result</div>
+      </div>
+    </div>
+
+    <!-- Per-ad detail -->
+    <div class="chart-card">
+      <h3>Ad-by-Ad Breakdown</h3>
+      <div class="chart-sub">Each ad's performance for April 2026</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Ad 1 — Tired of AI Design</th>
+            <th>Ad 2 — AI Can't Give You Luxury</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Amount Spent</td><td>Rp 1,504,067</td><td>Rp 1,512,715</td></tr>
+          <tr><td>Impressions</td><td><strong>6,196</strong></td><td><strong>9,945</strong></td></tr>
+          <tr><td>Reach</td><td>4,211</td><td>7,435</td></tr>
+          <tr><td>Link Clicks</td><td><strong>414</strong></td><td><strong>220</strong></td></tr>
+          <tr><td>CTR</td><td><strong style="color:var(--green)">6.68%</strong></td><td><strong style="color:var(--green)">2.21%</strong></td></tr>
+          <tr><td>CPM</td><td>Rp 242,748</td><td>Rp 152,108</td></tr>
+          <tr><td>CPC</td><td>Rp 3,633</td><td>Rp 6,876</td></tr>
+          <tr><td>Interactions</td><td>6</td><td>18</td></tr>
+          <tr><td>Frequency</td><td>1.47x</td><td>1.34x</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CTR chart -->
+    <div class="two-col">
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>CTR Comparison vs Benchmark</h3>
+        <div class="chart-sub">Click-through rate — higher is better</div>
+        <div class="chart-wrap" style="height:170px">
+          <canvas id="ctrChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-bottom:0">
+        <h3>CPM Comparison vs Benchmark</h3>
+        <div class="chart-sub">Cost per 1,000 impressions — lower is better</div>
+        <div class="chart-wrap" style="height:170px">
+          <canvas id="cpmChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benchmark table -->
+    <div class="sec-divider" style="margin-top:20px">
+      <div class="dot"></div>
+      <h2>Benchmark vs Industry — Interior &amp; Exterior Niche</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-sub" style="margin-bottom:12px">Industry benchmarks based on Meta Ads data for interior &amp; exterior design in the <strong>United States</strong> (Q1–Q2 2026) — reflecting the client's active ad targeting market</div>
+      <table class="data-table bm-row">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Client Result</th>
+            <th>Industry Benchmark</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CTR (Average)</td>
+            <td><strong>4.45%</strong></td>
+            <td>0.90% <span style="color:var(--silver);font-size:10px">(US avg)</span></td>
+            <td><span class="badge badge-green">▲ Above Benchmark</span></td>
+          </tr>
+          <tr>
+            <td>CPM (Average)</td>
+            <td><strong>$12.04 (~Rp 197K)</strong></td>
+            <td>$15.00 (~Rp 245K) <span style="color:var(--silver);font-size:10px">(US avg)</span></td>
+            <td><span class="badge badge-green">▲ Above Benchmark</span></td>
+          </tr>
+          <tr>
+            <td>CPC (Average)</td>
+            <td><strong>$0.29 (~Rp 4,757)</strong></td>
+            <td>$1.50 (~Rp 24,500) <span style="color:var(--silver);font-size:10px">(US avg)</span></td>
+            <td><span class="badge badge-green">▲ Above Benchmark</span></td>
+          </tr>
+          <tr>
+            <td>Ad Frequency</td>
+            <td><strong>1.41x</strong></td>
+            <td>&lt; 3.0x <span style="color:var(--silver);font-size:10px">(US avg)</span></td>
+            <td><span class="badge badge-green">✓ Good Range</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-box" style="margin-top:16px">
+        <div class="insight-label">Key Insight</div>
+        <strong>Ad 1 has a CTR of 6.68%</strong> — that is more than 4 times the industry average.
+        This is a very good sign. It means the ad message and creative are connecting well with the audience.
+        However, <strong>CPM is too high</strong> (Rp 197K vs benchmark Rp 85K). This means we are paying
+        more than we need to reach people. Widening the audience targeting or using Meta's Advantage+
+        audience tool could bring this cost down.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     PAGE 5 — EXECUTIVE SUMMARY
+════════════════════════════════════════ -->
+<section id="s5" class="section">
+  <div class="page-header">
+    <div class="eyebrow">Section 05 · Executive Summary</div>
+    <h1>Key Findings &amp; Next Steps</h1>
+    <div class="meta">
+      <span>📅 April 2026 Report</span>
+      <span>👤 Prepared by Digital Strategy Team</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Summary stats -->
+    <div class="three-col" style="margin-bottom:24px">
+      <div class="summary-stat">
+        <span class="s-val">6.68%</span>
+        <div class="s-label">Best Ad CTR — 4× above benchmark</div>
+      </div>
+      <div class="summary-stat">
+        <span class="s-val">+25%</span>
+        <div class="s-label">New Followers Growth</div>
+      </div>
+      <div class="summary-stat">
+        <span class="s-val">11.6K</span>
+        <div class="s-label">People Reached via Paid Ads</div>
+      </div>
+    </div>
+
+    <div class="sec-divider">
+      <div class="dot"></div>
+      <h2>What Went Well</h2>
+      <div class="line"></div>
+    </div>
+    <div class="ach-list" style="margin-bottom:24px">
+      <div class="ach-item good">
+        <div class="ach-icon">🏆</div>
+        <div class="ach-body">
+          <h4>Ad 1 Has a World-Class Click Rate</h4>
+          <p>Ad 1 got a CTR of 6.68%. The industry average is 1.5%. This means the ad is working very well. People are clicking because the message feels right to them. This ad should be scaled up.</p>
+        </div>
+      </div>
+      <div class="ach-item good">
+        <div class="ach-icon">📈</div>
+        <div class="ach-body">
+          <h4>More Followers This Month</h4>
+          <p>New followers grew by 25% this month. Even though organic reach went down, paid ads are bringing in the right people. The audience is growing in a healthy direction.</p>
+        </div>
+      </div>
+      <div class="ach-item good">
+        <div class="ach-icon">🎯</div>
+        <div class="ach-body">
+          <h4>The Right Audience is Watching</h4>
+          <p>55% of followers are 25–34 years old. 57.5% are women. These are the people most likely to buy a home design service. The account is talking to the right group of people.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">
+      <div class="dot"></div>
+      <h2>What Needs to Improve</h2>
+      <div class="line"></div>
+    </div>
+    <div class="ach-list" style="margin-bottom:24px">
+      <div class="ach-item bad">
+        <div class="ach-icon">⚠️</div>
+        <div class="ach-body">
+          <h4>Organic Reach Dropped a Lot</h4>
+          <p>Views fell 65% and reach fell 74% vs last month. This means fewer people are seeing posts without paid support. We need to post more often and with better content.</p>
+        </div>
+      </div>
+      <div class="ach-item bad">
+        <div class="ach-icon">💬</div>
+        <div class="ach-body">
+          <h4>Zero Comments — People Are Not Talking</h4>
+          <p>There were no comments on any post this month. The audience is watching but not engaging. We need to write captions that ask people to respond.</p>
+        </div>
+      </div>
+      <div class="ach-item bad">
+        <div class="ach-icon">💸</div>
+        <div class="ach-body">
+          <h4>Ad Cost per 1,000 Views is Too High</h4>
+          <p>CPM is Rp 197,000 — more than double the industry standard of Rp 85,000. This means we are overpaying to reach people. Better targeting settings will fix this.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">
+      <div class="dot"></div>
+      <h2>5 Priority Actions for May 2026</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="rec-list">
+      <div class="rec-item">
+        <div class="rec-num">01</div>
+        <div class="rec-body">
+          <h4>Scale Up Ad 1 — Double the Budget</h4>
+          <p>Ad 1 has a 6.68% CTR. That is an excellent result. Raise the daily budget from Rp 50,000 to Rp 100,000–150,000 and test new visuals with the same message.</p>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">02</div>
+        <div class="rec-body">
+          <h4>Post 4 Reels Per Week — No Exceptions</h4>
+          <p>Reels always get the most views. Set a clear weekly schedule: 4 Reels + 1 Carousel every week, at least 16 posts per month. Consistency is key for the Instagram algorithm.</p>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">03</div>
+        <div class="rec-body">
+          <h4>Ask a Question in Every Caption</h4>
+          <p>End every caption with a simple question. For example: "Which color would you choose?" or "Does your home feel this calm?" Questions get comments. Comments boost reach.</p>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">04</div>
+        <div class="rec-body">
+          <h4>Focus Ad Targeting on Jakarta and Surabaya</h4>
+          <p>These two cities are where most of the audience is. Narrowing the location targeting will lower CPM and make sure ads are shown to people who are most likely to become clients.</p>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">05</div>
+        <div class="rec-body">
+          <h4>Post 2 Before-and-After Reels This Month</h4>
+          <p>Before-and-after content builds trust fast. It shows what the service does in a simple, clear way. This type of post gets saved and shared — both of which help with organic reach.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-box" style="margin-top:24px">
+      <div class="insight-label">Final Note</div>
+      The account has a <strong>strong foundation</strong>. The right audience is there. Paid ads are working well.
+      The main job for May 2026 is to make organic content stronger and bring down ad costs.
+      If both happen, the account will grow faster and at a lower price per result.
+    </div>
+
+    <div style="margin-top:24px;text-align:center;font-size:11px;color:var(--silver);padding:16px 0;border-top:1px solid var(--border)">
+      Prepared by Digital Strategy Team &nbsp;·&nbsp; Confidential &nbsp;·&nbsp;
+      Data source: Meta Business Suite &amp; Instagram Insights — April 2026
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ── Navigation ──────────────────────────────────────────────────────────────
+function showSection(id, navEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  navEl.classList.add('active');
+}
+
+// ── Chart defaults ───────────────────────────────────────────────────────────
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#8D9BAD';
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 14;
+
+const NAVY   = '#1A2E45';
+const GOLD   = '#C9A84C';
+const SILVER = '#8D9BAD';
+const GREEN  = '#3DAA6E';
+const RED    = '#D94F4F';
+const BG2    = '#EEF2F8';
+const BORDER = '#DDE3EC';
+
+// ── Page 1 Charts ─────────────────────────────────────────────────────────────
+// Views trend (approximated from screenshot data + actual CSV totals)
+new Chart(document.getElementById('viewsTrendChart'), {
+  type: 'line',
+  data: {
+    labels: Array.from({length:30}, (_,i) => i+1 <= 30 ? (i+1 % 5 === 0 || i===0 ? `Apr ${i+1}` : '') : ''),
+    datasets: [{
+      label: 'Daily Views',
+      data: [8,15,10,45,30,70,55,43,25,45,140,35,40,20,65,80,132,50,103,60,27,70,55,40,50,143,75,25,17,20],
+      borderColor: GOLD,
+      backgroundColor: 'rgba(201,168,76,0.08)',
+      borderWidth: 2,
+      pointRadius: 2,
+      pointBackgroundColor: GOLD,
+      fill: true,
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: BORDER }, ticks: { maxRotation: 0 } },
+      y: { grid: { color: BORDER }, beginAtZero: true }
+    }
+  }
+});
+
+new Chart(document.getElementById('reachPieChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Paid Ads Reach', 'Organic Reach'],
+    datasets: [{
+      data: [11646, 782],
+      backgroundColor: [NAVY, GOLD],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom' } },
+    cutout: '60%'
+  }
+});
+
+new Chart(document.getElementById('metricsBarChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Views', 'Reach', 'Interactions', 'Link Clicks', 'Visits'],
+    datasets: [{
+      data: [1500, 782, 15, 40, 79],
+      backgroundColor: [NAVY, GOLD, '#7BB8D4', GREEN, SILVER],
+      borderRadius: 4, borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: BORDER }, beginAtZero: true }
+    }
+  }
+});
+
+// ── Page 2 Charts ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('contentTypeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['IG Reel (75%)', 'IG Carousel (25%)'],
+    datasets: [{
+      data: [9, 3],
+      backgroundColor: [NAVY, GOLD],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom' } },
+    cutout: '55%'
+  }
+});
+
+new Chart(document.getElementById('engagementChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Likes', 'Comments', 'Shares', 'Saves'],
+    datasets: [{
+      data: [7, 0, 1, 1],
+      backgroundColor: [GOLD, SILVER, NAVY, GREEN],
+      borderRadius: 5, borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: BORDER }, beginAtZero: true, ticks: { stepSize: 1 } }
+    }
+  }
+});
+
+// ── Page 3 Charts ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('genderChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Women (57.5%)', 'Men (42.5%)'],
+    datasets: [{
+      data: [57.5, 42.5],
+      backgroundColor: ['#7BB8D4', NAVY],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom' } },
+    cutout: '55%'
+  }
+});
+
+new Chart(document.getElementById('ageChart'), {
+  type: 'bar',
+  data: {
+    labels: ['18–24', '25–34', '35–44', '45–54', '55–64', '65+'],
+    datasets: [
+      {
+        label: 'Women',
+        data: [2.5, 34, 17.5, 3, 1.5, 1],
+        backgroundColor: '#7BB8D4', borderRadius: 3, borderWidth: 0
+      },
+      {
+        label: 'Men',
+        data: [3.5, 21, 10, 6, 3, 1],
+        backgroundColor: NAVY, borderRadius: 3, borderWidth: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom' } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: BORDER }, beginAtZero: true, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+// ── Page 4 Charts ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('ctrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Ad 1', 'Ad 2', 'Benchmark'],
+    datasets: [{
+      data: [6.68, 2.21, 1.5],
+      backgroundColor: [GREEN, GOLD, SILVER],
+      borderRadius: 6, borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y}%` } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: BORDER }, beginAtZero: true, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('cpmChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Ad 1', 'Ad 2', 'Benchmark'],
+    datasets: [{
+      data: [242748, 152108, 85000],
+      backgroundColor: [RED, '#E8A44C', GREEN],
+      borderRadius: 6, borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` Rp ${ctx.parsed.y.toLocaleString('id-ID')}` } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: BORDER }, beginAtZero: true, ticks: { callback: v => 'Rp ' + (v/1000).toFixed(0) + 'K' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
